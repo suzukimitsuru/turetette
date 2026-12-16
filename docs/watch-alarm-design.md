@@ -81,6 +81,11 @@
   - **汎用の紛失防止タグは Link Loss(`0x1803`)で切断時にタグ自身が鳴る。** 背景起床の予算を使わない。
   - 離れたと分かる距離は**見通しで約 10m、屋内ではそれより短い**。
   - Apple Watch SE(第2世代)は背景 BLE 起床の要件を満たす見込み(推定)。U1 は無い。
+- **17. Apple Watch から MacBook の電波強度は、Mac で自作アプリを動かせば取れる**(§21)。
+  - Mac をペリフェラル(PeripheralSim と同じ形)、Watch を central にする。G0 の構成そのもの。
+  - **見続けられるのは前面と Extended Runtime Session の間だけ。** 背景ではイベントしか来ない。
+  - Mac 自身の電波(Continuity 広告)からは取れない。識別子が回転し「自分の Mac」を特定できない。
+  - **蓋を閉じると黙る。** 眠る直前に Mac から notify で知らせる。ただし背景起床の予算を 1 回使う。
 
 ---
 
@@ -2450,7 +2455,90 @@ CoreBluetooth から直接扱える。
 
 ---
 
-## 21. 参考資料
+## 21. Apple Watch から MacBook の Bluetooth の電波強度を検出できるか(調査日 2026-12-16)
+
+MacBook を「守る対象」(置き忘れ・持ち去りを知らせたい物)に加えられるかを確かめるため、
+Apple Watch のアプリから MacBook の Bluetooth の電波強度(RSSI)を取れるかを経路ごとに調べた。
+
+### 21.1 結論
+
+- **1. MacBook で自作アプリを動かせば取れる。動かさなければ、実質取れない。**
+  - Mac で `CBPeripheralManager` により独自サービスを広告させ、Watch を central にする。
+    これは G0 の構成([spike/peripheral-sim](../spike/peripheral-sim/README.md) が相手役)そのもの。
+  - G0 第 1 回で、Watch は PeripheralSim を発見・接続できている。発見時の RSSI は `SpikeCentral` がログに出す。
+    接続後は、現行 `BLEManager` の 1 秒ごとの `readRSSI()` がそのまま使える。
+- **2. 電波強度を見続けられるのは、前面と Extended Runtime Session の間だけ。**
+  - 背景で受け取れるのは notify・切断・発見の**イベント**だけで、RSSI の連続監視はできない(§2.1)。
+  - 背景起床は Series 6 以降のみで、予算は 5 回/24h。手元の SE(第1世代)は背景で起きられない。
+  - → 背景では電波強度ではなく**切断**で判定する(§3 と同じ)。
+- **3. Mac 自身が出している電波からは取れない。**
+  - Continuity の BLE 広告は Apple 独自形式で中身を読めず、識別子も回転するため
+    **「自分の MacBook」を特定できない**(§16.2 の AirTag と同じ理由)。
+  - Mac の「Apple Watch で自動ロック解除」は Watch との距離を測っているが、公開 API は無い。
+- **4. 最大の弱点は MacBook のスリープ。** 蓋を閉じるとアプリが止まり、広告も止まる(推定)。
+  Watch からは**「MacBook が遠ざかった」と「MacBook が眠った」を区別できない**。
+  → 眠る直前に Mac から notify で知らせる(§21.4)。ただし**その notify も背景起床の予算を 1 回使う**。
+- **5. Watch の同時接続は 2 台まで**(§2.1)。iPhone と MacBook をつなぐと、タグ(§20)を足す枠が無くなる。
+
+### 21.2 経路ごとの可否
+
+| 経路                              | 可否  | 理由                                                                                                         |
+| --------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------ |
+| BLE: Mac で自作アプリを広告させる | **○** | 発見時の RSSI、接続後の `readRSSI()`。G0 の構成で実績がある                                                  |
+| BLE: Mac の Continuity 広告を拾う | ✕     | Apple 独自データは読めない。識別子が回転し特定できない。背景の走査はサービス UUID 必須で、広告に UUID が無い |
+| Wi-Fi の電波強度                  | ✕     | watchOS に周辺の Wi-Fi を調べる API が無い                                                                   |
+| Nearby Interaction(UWB)           | ✕     | Watch は Series 6 以降に U1 があるが、MacBook に UWB が無い                                                  |
+| Mac の自動ロック解除の距離測定    | ✕     | システム機能で、公開 API が無い                                                                              |
+| WatchConnectivity                 | ✕     | iPhone との通信専用。Mac とは通信できない                                                                    |
+
+### 21.3 場面ごとに取れるもの
+
+| 場面                              | 取れるもの                                        | 注意                                                                |
+| --------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------- |
+| Watch アプリが前面                | 発見時の RSSI、接続後は `readRSSI()` で任意の間隔 | 画面が消えると前面でなくなる                                        |
+| Extended Runtime Session 中(§2.3) | 前面と同じ                                        | 前面でしか開始できず、時間に上限がある。常時監視には使えない        |
+| 背景(Series 6 以降)               | notify・切断・発見のイベント                      | 予算 5 回/24h。RSSI の連続監視はできない。切断の枠は再接続用(§19.4) |
+| 背景(SE 第1世代)                  | 無し                                              | 背景 BLE 起床の要件を満たさない(§20.2)                              |
+| Mac が眠っている                  | 無し                                              | 切断・圏外と同じに見える                                            |
+
+RSSI の誤差は §17 と同じで、静止していても 5〜10dB 揺れる。Watch は腕の体越しに電波を受け、
+MacBook はアルミの筐体でアンテナの位置や蓋の開閉で値が変わるため、さらに揺れる見込み。
+**「近い / 中くらい / 遠い」の 3 段階が限度**(§20.4)。
+
+### 21.4 Mac 側のアプリに求めること
+
+| 項目           | 内容                                                                                               |
+| -------------- | -------------------------------------------------------------------------------------------------- |
+| 常駐           | ログイン項目のメニューバーアプリにする。macOS はアプリの背景実行を iOS ほど縛らない                |
+| App Nap の回避 | `ProcessInfo.beginActivity` で省電力の間引きを止める(要検証)                                       |
+| 眠る前の知らせ | `NSWorkspace.willSleepNotification` で「眠る」を notify してから眠る。Watch はこれで発報を保留する |
+| 起きた後の再開 | `NSWorkspace.didWakeNotification` と `peripheralManagerDidUpdateState` で広告を張り直す            |
+| 広告の中身     | ローカル名とサービス UUID のみ(macOS の制約)。識別は独自サービス UUID で行う                       |
+
+> **注意**: G0 第 1 回では、Mac と Watch が 50cm しか離れていないのに自然な切断が 34 件起きた。
+> macOS をペリフェラルにすると接続が不安定になるという報告もある。
+> MacBook を本番の守る対象にするなら、**この原因の切り分けが先**。
+
+### 21.5 turetette での位置付け
+
+- MacBook はタグ(§20)と同じく「守る対象」の 1 つとして扱える。ただし**眠ると黙る**のがタグとの違い。
+- 「眠る」の知らせを受けた後に切れたら発報しない。知らせ無しに切れたら離脱の疑いとして扱う(§3.2 と同じ猶予)。
+- 蓋を閉じてから持ち去られた場合は、眠る知らせの後なので**検出できない**。仕様に書いておく(§12.4-F と同じ扱い)。
+- 背景では、眠るたびに予算を 1 回使う。1 日に何度も蓋を閉じる使い方では、予算を食い潰す恐れがある。
+
+### 21.6 残る未検証事項
+
+| #   | 項目                                                        | 確かめ方                                                                |
+| --- | ----------------------------------------------------------- | ----------------------------------------------------------------------- |
+| 1   | Watch で読む PeripheralSim の RSSI が距離に応じて変わるか   | 前面の Watch アプリで `readRSSI()` を記録しながら離れる                 |
+| 2   | 蓋を閉じた時、広告が止まるか・切断まで何秒か                | PeripheralSim を動かしたまま蓋を閉じ、Watch 側で切断時刻を記録          |
+| 3   | `willSleepNotification` の後に notify を送り切れるか        | Mac 側でログを取り、Watch 側の受信と突き合わせる                        |
+| 4   | G0 第 1 回の自然切断 34 件の原因                            | Mac 側 `peripheral-sim` の接続/切断ログと件数を突き合わせる(G0 第 2 回) |
+| 5   | Mac の Continuity 広告が watchOS の走査に見えるか(念のため) | 前面の Watch アプリで全走査し、Apple の製造者データ(`0x004C`)を探す     |
+
+---
+
+## 22. 参考資料
 
 <!-- markdownlint-disable MD013 -->
 
@@ -2533,5 +2621,10 @@ CoreBluetooth から直接扱える。
 - [M5StickC Plus2 — スイッチサイエンス](https://www.switch-science.com/collections/%E3%83%9E%E3%82%A4%E3%82%B3%E3%83%B3%E3%83%9C%E3%83%BC%E3%83%89/products/9420)
 - [micro:bit Bluetooth LED Service](https://lancaster-university.github.io/microbit-docs/ble/led-service)
 - [スイッチサイエンス MESH-100AC](https://www.switch-science.com/products/2355)
+
+- [CBPeripheral.readRSSI() — Apple](https://developer.apple.com/documentation/corebluetooth/cbperipheral/readrssi())
+- [CBPeripheralManager — Apple](https://developer.apple.com/documentation/corebluetooth/cbperipheralmanager)
+- [Identify Apple Watch with non-Apple BLE — Apple Developer Forums](https://developer.apple.com/forums/thread/772710)
+- [BLE peripheral connection intermittently enters supervision-timeout loop with CBPeripheralManager — Apple Developer Forums](https://origin-devforums.apple.com/forums/thread/843320)
 
 <!-- markdownlint-enable MD013 -->

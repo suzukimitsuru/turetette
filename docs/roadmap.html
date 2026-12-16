@@ -647,7 +647,7 @@ body {
    s: "todo" 未着手 / "wip" 着手中 / "done" 完了 / "skip" 見送り
    ══════════════════════════════════════════════════════════════ */
 
-const UPDATED = "2026-11-11";
+const UPDATED = "2026-12-16";
 const CURRENT = "G0";            // 現在着手中（またはこれから着手する）フェーズ ID
 
 const PLAN = [
@@ -660,7 +660,8 @@ const PLAN = [
       { id: "D3", s: "done", t: "移動開始で検出モードへ移る仕様（L0/L1/L2 と遅延発報）", ref: "§13" },
       { id: "D4", s: "done", t: "歩行距離による遡及検出 / iPhone 側の起床手段 / AirTag 調査", ref: "§14–§16" },
       { id: "D5", s: "done", t: "<b>BLE 実効レンジ / 背景実行能力の対比 / 切断検知の可否（SDK 実地確認）</b> — <b>ペリフェラル役の iPhone は切断を検知できない</b>、切断時刻が取れる API、<code>registerForConnectionEvents</code> は watchOS 6+、AlarmKit は iOS 専用", ref: "§17–§19" },
-      { id: "D6", s: "done", t: "<b>タグ機器の選定</b> — 条件に「探すときに鳴らす・光らせる」を追加。本命は XIAO nRF52840 Sense + 圧電ブザー。MESH-100AC は鳴らせず通知過多の恐れ。<b>汎用紛失防止タグは Link Loss で切断時にタグ自身が鳴る</b>。離れたと分かる距離は見通し約 10m。SE(第2世代)は背景 BLE 起床の要件を満たす見込み", ref: "§20" }
+      { id: "D6", s: "done", t: "<b>タグ機器の選定</b> — 条件に「探すときに鳴らす・光らせる」を追加。本命は XIAO nRF52840 Sense + 圧電ブザー。MESH-100AC は鳴らせず通知過多の恐れ。<b>汎用紛失防止タグは Link Loss で切断時にタグ自身が鳴る</b>。離れたと分かる距離は見通し約 10m。SE(第2世代)は背景 BLE 起床の要件を満たす見込み", ref: "§20" },
+      { id: "D7", s: "done", t: "<b>Apple Watch から MacBook の電波強度を検出できるか</b> — <b>Mac で自作アプリ（PeripheralSim と同じ形）を動かせば取れる</b>が、見続けられるのは前面と Extended Runtime Session の間だけ。Mac 自身の電波（Continuity 広告）からは取れない。<b>蓋を閉じると黙る</b>ため、眠る直前に Mac から知らせる（背景起床の予算を 1 回使う）", ref: "§21" }
     ]
   },
   {
