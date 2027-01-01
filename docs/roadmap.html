@@ -615,10 +615,10 @@ body {
   <section class="prereq">
     <h2>前提条件 — 満たせないと成立しない</h2>
     <ul>
-      <li><b>Apple Watch Series 6 以降 + watchOS 9 以降</b> — 背景 BLE 起床の動作要件（設計 §2.1）。<b>手元の SE(第1世代)は要件を満たさず、G0-1 / G0-2 は測定できない</b>（G0-4 は第 1 回で SE でも測れた）。SE(第2世代)は満たす見込み（推定。<a href="watch-alarm-design.md">docs/watch-alarm-design.md</a> §20.2）</li>
+      <li><b>Apple Watch Series 6 以降 + watchOS 9 以降</b> — 背景 BLE 起床の動作要件（設計 §2.1）。<b>SE(第1世代)は要件を満たさない</b>ので、通知に応答が無ければタグがわざと切断して起こす。SE(第2世代)は満たす見込み（推定。<a href="watch-alarm-design.md">docs/watch-alarm-design.md</a> §20.2）（<a href="specification.md">docs/specification.md</a> §2）</li>
       <li><b>実機での検証</b> — 背景 BLE / WatchConnectivity / CoreMotion はシミュレータで再現しない（§10-1）</li>
       <li><b>文字盤にコンプリケーションを置いてもらう</b> — 無いと背景更新が 1 時間に 1 回まで落ちる（§14.10）</li>
-      <li>iPhone 側は位置情報「常に許可」 — ジオフェンス盗難検知の前提（§15.3）</li>
+      <li>iPhone 側は位置情報「常に許可」 — ジオフェンス盗難検知の前提（§15.3）。P4 だけに関わり、今回の範囲外</li>
       <li><b>有料の Apple Developer Program</b> — Time Sensitive capability の前提（<a href="watch-alarm-design.md">docs/watch-alarm-design.md</a> §2.4 の訂正）。無料の Personal Team では集中モードを貫通できず、就寝中に無音になる</li>
     </ul>
   </section>
@@ -635,7 +635,7 @@ body {
   <div class="track" id="track"></div>
 
   <footer class="foot">
-    <div>設計: <a href="watch-alarm-design.md">docs/watch-alarm-design.md</a> ／ 計画: <a href="implementation-plan.md">docs/implementation-plan.md</a></div>
+    <div>仕様: <a href="specification.md">docs/specification.md</a> ／ 試作 1: <a href="trial-1.md">docs/trial-1.md</a> ／ 設計: <a href="watch-alarm-design.md">docs/watch-alarm-design.md</a> ／ 計画: <a href="implementation-plan.md">docs/implementation-plan.md</a> ／ タグ: <a href="tag-design.md">docs/tag-design.md</a></div>
     <div>更新方法: このファイル冒頭の <code>PLAN</code> でタスクの <code>s</code> を <code>todo</code> / <code>wip</code> / <code>done</code> / <code>skip</code> に書き換え、<code>CURRENT</code> と <code>UPDATED</code> を合わせる。進捗率と現在地は自動計算。</div>
   </footer>
 
@@ -647,8 +647,8 @@ body {
    s: "todo" 未着手 / "wip" 着手中 / "done" 完了 / "skip" 見送り
    ══════════════════════════════════════════════════════════════ */
 
-const UPDATED = "2026-11-11";
-const CURRENT = "G0";            // 現在着手中（またはこれから着手する）フェーズ ID
+const UPDATED = "2027-01-01";
+const CURRENT = "T1";            // 現在着手中（またはこれから着手する）フェーズ ID
 
 const PLAN = [
   {
@@ -665,7 +665,7 @@ const PLAN = [
   },
   {
     id: "G0", kind: "gate", title: "実機スパイク — 使い捨て",
-    goal: "後続の設計を左右する未知を、実装前に潰す。<b>G0-1 / G0-2 は手元の SE(第1世代)では測定できず、Series 6 以降の実機待ち。</b>G0-3 / <b>G0-4</b> / <b>G0-5</b> は現在の機体で試せる。<br><b>★ 第 1 回の途中経過（2026-09-02〜03）で、G0-5 は背景でも発火し、G0-4 はその切断処理の中で通知を積めて配信もされた。</b>保留中の G0-1 / G0-2 を迂回できる見込み。第 2 回で確定させる。<br>P1 は有料アカウントへの加入待ち（P1-4）で止まっているため、現在地を G0 に戻した。",
+    goal: "後続の設計を左右する未知を、実装前に潰す。<b>G0-1 / G0-2 は手元の SE(第1世代)では測定できず、Series 6 以降の実機待ち。</b>G0-3 / <b>G0-4</b> / <b>G0-5</b> は現在の機体で試せる。<br><b>★ 第 1 回の途中経過（2026-09-02〜03）で、G0-5 は背景でも発火し、G0-4 はその切断処理の中で通知を積めて配信もされた。</b>保留中の G0-1 / G0-2 を迂回できる見込み。第 2 回で確定させる。<br>残りは T1 の試作で、タグを相手に測る。",
     tasks: [
       { id: "G0-0", s: "done", t: "<b>計測ハーネスの作成</b> — Watch 側のログ・BLE・遡り問い合わせ、Mac 側のペリフェラル役、手順書", tgt: "Spike / peripheral-sim", ref: "—" },
       { id: "G0-1", s: "todo", t: "背景 BLE 起床（<code>bluetooth-central</code> + notify）が実際に来るか — <b>Series 6 以降の実機待ち</b>", tgt: "要ハード", ref: "§2.1" },
@@ -786,8 +786,92 @@ const PLAN = [
     ]
   },
   {
-    id: "P4", kind: "main", title: "iPhone コンパニオン — 盗難検知",
-    goal: "iPhone を守る対象にする。同時に、<b>Watch 側では原理的に検出できない「iPhone だけが動く」盗難</b>を拾う。<br><b>注意: ペリフェラル役の iPhone は切断を検知できない（§19.3）。</b>検知責任は Watch 側にあり、iPhone 側の検知はジオフェンス（位置）に依る。",
+    id: "P7", kind: "main", title: "モーション付き BLE タグ",
+    goal: "<b>置き忘れと盗難を、距離もしきい値も無しに区別する。</b>タグ静止 × 自分移動 = 置き忘れ、タグ移動 × 自分静止 = 盗難。AirTag は識別子が回転するため使えない。",
+    tasks: [
+      { id: "P7-1", s: "done", t: "タグ側の wake-on-motion 仕様策定（<b>立ち上がりで 1 回だけ notify</b>。連投は予算を焼く）— IMU 内蔵の wake-up 割り込みで検出し、静止 120 秒で再武装（<a href=\"tag-design.md\">docs/tag-design.md</a> §5・§7）", tgt: "tag", ref: "§16.5" },
+      { id: "P7-2", s: "todo", t: "タグ × Watch の 2×2 判定を <code>ProximityCoordinator</code> に組み込む", ref: "§16.5" },
+      { id: "P7-3", s: "done", t: "<b>タグのハードを XIAO nRF54L15 Sense に決め、VSCode（nRF Connect SDK）の開発環境を整える</b> — <b>nRF Connect SDK v3.4.2 でビルドし、USB-C（OpenOCD）で書き込めた</b>（2026-11-28）。RSSI は早期警報、発報の根拠は切断と動き（<a href=\"tag-design.md\">docs/tag-design.md</a> §1・§4）", tgt: "tag", ref: "—" },
+      { id: "P7-4", s: "done", t: "タグのファームウェア（アドバタイズ・Motion notify・Immediate Alert）を実機で動かす — <b>起動・IMU・動き出しと静止・接続と切断・Motion の読み出しと notify・Immediate Alert をすべて確認</b>（2026-11-28、iPhone の nRF Connect）。ドアを閉めると切断（reason 0x08）", tgt: "tag", ref: "—" },
+      { id: "P7-5", s: "todo", t: "送信電力ごとの切断距離と、wake-up 閾値の誤検知率を実測する（<a href=\"tag-design.md\">docs/tag-design.md</a> §9）", tgt: "要ハード", ref: "—" },
+      { id: "P7-6", s: "done", t: "<b>電池残量（Battery Service）と、LED による状態表示</b> — 電池電圧を 5 分ごとに測って Battery Level で返す。LED は未接続・接続中・電池残量が少ない・呼び出し中を点滅の仕方で示す（<a href=\"tag-design.md\">docs/tag-design.md</a> §7.1・§7.2）。<b>LED の 6 種類の表示と Battery Level を実機で確認</b>（2026-11-29）。電池なし・USB 給電では充電回路の出力（4020 mV）を測るため、電池をつないだ測定は未", tgt: "tag", ref: "—" },
+      { id: "P7-7", s: "wip", t: "<b>充電状態の推定</b> — 充電 IC の信号は nRF54L15 に来ていない（回路図で確認）ため、USB 給電の有無（P1.08）と電池電圧から推定し、Battery Level Status で返す（<a href=\"tag-design.md\">docs/tag-design.md</a> §7.3）。USB 給電の検出は確認、電池をつないだ「USB なし」の確認は未", tgt: "tag", ref: "—" },
+      { id: "P7-8", s: "done", t: "<b>XIAO nRF52840 Sense への対応</b> — ボード別の上書き（<code>tag/boards/</code>）で同じソースをビルド。UF2 で書き込み、USB 給電は SoC の VBUS 検出、充電状態は充電 IC のピン（P0.17）を直接読む。無印の XIAO nRF52840 で <code>usb yes</code> と充電状態の読み出しを確認（2026-11-29、<a href=\"../tag/README.md\">tag/README.md</a> §5）", tgt: "tag", ref: "—" },
+      { id: "P7-9", s: "skip", t: "（任意）汎用紛失防止タグで Immediate Alert（鳴らす）と Link Loss（切断でタグが鳴る）を確かめる", tgt: "要ハード", ref: "§20.6" },
+      { id: "P7-10", s: "skip", t: "（任意）タグに圧電ブザーを付け、探すときに鳴らす", tgt: "要ハード", ref: "§20.5" },
+      { id: "P7-11", s: "skip", t: "（任意。MESH-100AC を使う場合）前面で持ち歩き時の通知回数を数え、背景で使えるか判断する", tgt: "要ハード", ref: "§20.3" }
+    ]
+  },
+  {
+    id: "T1", kind: "gate", title: "試作 1 — 直接接続",
+    goal: "方式が成り立つかを、最小限のコードで確かめる。<b>最も重要なのは T1-2（背景での再接続）。</b>合否の基準は <a href=\"specification.md\">docs/specification.md</a> §9.1、手順と結果は <a href=\"trial-1.md\">docs/trial-1.md</a>。",
+    tasks: [
+      { id: "T1-0", s: "done", t: "<b>タグと Apple Watch の試作を作る</b> — ペアリング、電波の強弱、わざとした切断、複数タグの接続、停止まで続く通知。<b>両機種のタグと Apple Watch 向けにビルドできた</b>（2027-01-01）。実機での動作は未確認", tgt: "tag / Trial" },
+      { id: "T1-1", s: "todo", t: "応答が無いときの「わざとした切断」で Apple Watch が起きるか（20 回中 19 回以上、10 秒以内）", tgt: "要実機" },
+      { id: "T1-2", s: "todo", t: "<b>背景で強い電波のタグに再接続できるか</b>（各 20 回中 18 回以上、30 秒以内）— 不合格なら T3 は行わない", tgt: "要実機" },
+      { id: "T1-3", s: "todo", t: "登録済みの機器だけが接続できるか", tgt: "要実機" },
+      { id: "T1-4", s: "todo", t: "3 台目の接続で上限エラーが返り、「見守れていません」と出るか", tgt: "要実機" },
+      { id: "T1-5", s: "todo", t: "空きができたら 60 秒以内に自動でつながるか", tgt: "要実機" },
+      { id: "T1-6", s: "todo", t: "通知が停止まで 30 分続くか（60 秒ごと / 10 秒ごと）", tgt: "要実機" },
+      { id: "T1-7", s: "todo", t: "弱い電波での切断距離（P7-5 を引き継ぐ）", tgt: "要実機" }
+    ],
+    dod: [
+      "SE と SE3 の結果が <a href=\"trial-1.md\">docs/trial-1.md</a> に記録されている",
+      "合否と、不合格のときの切り替えが決まっている"
+    ]
+  },
+  {
+    id: "T2", kind: "gate", title: "試作 2 — 中継",
+    goal: "Apple Watch に入れないタグを、つながっているタグが見守る。合否の基準は <a href=\"specification.md\">docs/specification.md</a> §9.2。T1-4 で 3 台とも直接つながれば、本実装は見送る。",
+    tasks: [
+      { id: "T2-0", s: "todo", t: "タグに「つなぐ側」の役割と「同じ持ち主の鍵」を加える", tgt: "tag" },
+      { id: "T2-1", s: "todo", t: "中継するタグが同時につながり続けるか（8 時間）", tgt: "要実機" },
+      { id: "T2-2", s: "todo", t: "C だけを離して知らせられるか", tgt: "要実機" },
+      { id: "T2-3", s: "todo", t: "A だけを離したとき、C のアラームが鳴らないか", tgt: "要実機" },
+      { id: "T2-4", s: "todo", t: "A と C を離して、1 つのアラームにまとまるか", tgt: "要実機" },
+      { id: "T2-5", s: "todo", t: "中継するタグの電池の減り", tgt: "要実機" }
+    ]
+  },
+  {
+    id: "T3", kind: "gate", title: "試作 3 — 代表の引き継ぎ",
+    goal: "直接つながるタグが 1 台だけでも見守れるようにする。合否の基準は <a href=\"specification.md\">docs/specification.md</a> §9.3。<b>T1-2 が合格したときだけ行う。</b>",
+    tasks: [
+      { id: "T3-0", s: "todo", t: "代表の選び方、引き継ぎ、計画的な交代を加える", tgt: "tag / Trial" },
+      { id: "T3-1", s: "todo", t: "代表だけを離す・電源を切る", tgt: "要実機" },
+      { id: "T3-2", s: "todo", t: "代表ともう 1 台を離す", tgt: "要実機" },
+      { id: "T3-3", s: "todo", t: "3 台とも離す", tgt: "要実機" },
+      { id: "T3-4", s: "todo", t: "代表の計画的な交代で、誤ったアラームが鳴らないか", tgt: "要実機" },
+      { id: "T3-5", s: "todo", t: "<b>結果をまとめ、仕様書を第 8 版にして承認を得る</b>" }
+    ]
+  },
+  {
+    id: "P8", kind: "main", title: "本実装",
+    goal: "試作で確定した方式を、タグ、Apple Watch アプリの順に作り込む。P0〜P3 の残りのうち必要なものを取り込む（<a href=\"specification.md\">docs/specification.md</a> §3〜§8）。",
+    tasks: [
+      { id: "P8-1", s: "todo", t: "持ち去りの判定（約 10 秒続く動き）と見張りモード", tgt: "tag" },
+      { id: "P8-2", s: "todo", t: "切断後に発信間隔を延ばす、電池の表示など仮の値の調整", tgt: "tag" },
+      { id: "P8-3", s: "todo", t: "複数タグの登録・接続・優先順位・「見守れていません」", tgt: "Apple Watch" },
+      { id: "P8-4", s: "todo", t: "忘れ物・盗難の判定（歩数の遡りと P7-2 を含む）", tgt: "Apple Watch" },
+      { id: "P8-5", s: "todo", t: "停止まで続く通知。<code>physical-therapy</code> をやめる（P1-5 を置き換える）", tgt: "Apple Watch" },
+      { id: "P8-6", s: "todo", t: "「探す」「見つけた」「休む」、見張りモード、位置の記録（任意）", tgt: "Apple Watch" },
+      { id: "P8-7", s: "todo", t: "1 週間使い、誤報と見逃しを測って値を直す", tgt: "要実機" }
+    ]
+  },
+  {
+    id: "P9", kind: "main", title: "審査の準備",
+    goal: "App Store に出すときだけ必要。自分で使う間は要らない（<a href=\"specification.md\">docs/specification.md</a> §10）。",
+    tasks: [
+      { id: "P9-1", s: "todo", t: "計測用の画面（<code>Spike/</code>・<code>Trial/</code>）を削除する", tgt: "Apple Watch" },
+      { id: "P9-2", s: "todo", t: "アプリアイコンと <code>PrivacyInfo.xcprivacy</code> を追加する", tgt: "Apple Watch" },
+      { id: "P9-3", s: "todo", t: "Apple Watch 単独アプリの設定に直す", tgt: "Info.plist" },
+      { id: "P9-4", s: "todo", t: "用途の説明文と画面の表現を合わせる", tgt: "Info.plist" },
+      { id: "P9-5", s: "todo", t: "プライバシーポリシー、審査メモ、実機動画、ファームウェアの公開" },
+      { id: "P9-6", s: "todo", t: "watchOS 26 以降の SDK と 64 ビット対応でビルドする", tgt: "Apple Watch" }
+    ]
+  },
+  {
+    id: "P4", kind: "main", branch: true, title: "iPhone コンパニオン — 盗難検知",
+    goal: "<b>今回の範囲外（2027-01-01 の仕様書 第 7 版）。</b>iPhone を守る対象にする。同時に、<b>Watch 側では原理的に検出できない「iPhone だけが動く」盗難</b>を拾う。<br><b>注意: ペリフェラル役の iPhone は切断を検知できない（§19.3）。</b>検知責任は Watch 側にあり、iPhone 側の検知はジオフェンス（位置）に依る。",
     tasks: [
       { id: "P4-1", s: "todo", t: "iOS ターゲット新規作成。Bundle ID を <code>WKCompanionAppBundleIdentifier</code> と一致させる", ref: "§8" },
       { id: "P4-2", s: "todo", t: "<code>CBPeripheralManager</code> — サービス公開、背景アドバタイズ、状態復元", ref: "§3.1" },
@@ -806,7 +890,7 @@ const PLAN = [
   },
   {
     id: "P5", kind: "main", branch: true, title: "GPS 距離 — 方式2（任意）",
-    goal: "「Bluetooth が切れただけ」を黙らせるためだけに使う。<b>発報の根拠にはしない。</b>G1-4 の結果次第で不要になりうる。",
+    goal: "<b>今回の範囲外（2027-01-01 の仕様書 第 7 版）。</b>「Bluetooth が切れただけ」を黙らせるためだけに使う。<b>発報の根拠にはしない。</b>G1-4 の結果次第で不要になりうる。",
     tasks: [
       { id: "P5-1", s: "todo", t: "<code>LocationManager</code> 新規。単発測位と二段タイムアウト（背景 5–8 秒 / 前面 15–30 秒）", ref: "§12.4-C" },
       { id: "P5-2", s: "todo", t: "<b>3 値判定（遠い / 近い / 判定不能）</b>と非対称マージン + デッドバンド。<code>Bool</code> で返さない", ref: "§12.4-A" },
@@ -817,7 +901,7 @@ const PLAN = [
   },
   {
     id: "P6", kind: "main", branch: true, title: "サーバ中継 — Tier 1（任意）",
-    goal: "ネットワークがあるときだけ効く冗長系。<b>ローカル完結版を置き換えない。</b>プライバシー方針の変更が技術的難易度より重い。",
+    goal: "<b>今回の範囲外（2027-01-01 の仕様書 第 7 版）。</b>ネットワークがあるときだけ効く冗長系。<b>ローカル完結版を置き換えない。</b>プライバシー方針の変更が技術的難易度より重い。",
     tasks: [
       { id: "P6-1", s: "todo", t: "Watch アプリの独立 APNs 登録", ref: "§11.2" },
       { id: "P6-2", s: "todo", t: "<code>WKURLSessionRefreshBackgroundTask</code> 分岐を追加", ref: "§11.4" },
@@ -825,17 +909,6 @@ const PLAN = [
       { id: "P6-4", s: "todo", t: "サーバ側の距離判定と <b>alert</b> push（サイレントは配信保証が無い）", ref: "§10-11" },
       { id: "P6-5", s: "todo", t: "二重発報の dedupe と、停止のサーバ同期", ref: "§11.4" },
       { id: "P6-6", s: "todo", t: "同意 UI、保存期間、削除手段、プライバシーラベル、README 文言", ref: "§11.3" }
-    ]
-  },
-  {
-    id: "P7", kind: "main", branch: true, title: "モーション付き BLE タグ（任意）",
-    goal: "<b>置き忘れと盗難を、距離もしきい値も無しに区別する。</b>タグ静止 × 自分移動 = 置き忘れ、タグ移動 × 自分静止 = 盗難。AirTag は識別子が回転するため使えない。",
-    tasks: [
-      { id: "P7-1", s: "todo", t: "タグ側の wake-on-motion 仕様策定（<b>立ち上がりで 1 回だけ notify</b>。連投は予算を焼く）", ref: "§16.5" },
-      { id: "P7-2", s: "todo", t: "タグ × Watch の 2×2 判定を <code>ProximityCoordinator</code> に組み込む", ref: "§16.5" },
-      { id: "P7-3", s: "todo", t: "<b>汎用紛失防止タグで Immediate Alert（鳴らす）と Link Loss（切断でタグが鳴る）を確かめる</b> — 安価ですぐ試せる。購入後に nRF Connect でサービス一覧を確認", tgt: "要ハード", ref: "§20.6" },
-      { id: "P7-4", s: "todo", t: "XIAO nRF52840 Sense + 圧電ブザーでタグを試作（動き出しで 1 回だけ notify、探す時に鳴らして光らせる）", tgt: "要ハード", ref: "§20.5" },
-      { id: "P7-5", s: "todo", t: "（MESH-100AC を使う場合）前面で持ち歩き時の通知回数を数え、背景で使えるか判断する", tgt: "要ハード", ref: "§20.3" }
     ]
   }
 ];

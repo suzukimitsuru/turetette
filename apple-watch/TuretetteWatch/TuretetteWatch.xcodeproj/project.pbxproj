@@ -23,6 +23,10 @@
 		AA00000F000000000000001 /* SpikeRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000F000000000000000 /* SpikeRunner.swift */; };
 		AA000010000000000000001 /* SpikeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000010000000000000000 /* SpikeView.swift */; };
 		AA000011000000000000001 /* SpikeAlertProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000011000000000000000 /* SpikeAlertProbe.swift */; };
+		AA000020000000000000001 /* TrialLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000020000000000000000 /* TrialLog.swift */; };
+		AA000021000000000000001 /* TrialCentral.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000021000000000000000 /* TrialCentral.swift */; };
+		AA000022000000000000001 /* TrialAlarm.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000022000000000000000 /* TrialAlarm.swift */; };
+		AA000023000000000000001 /* TrialView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000023000000000000000 /* TrialView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -45,6 +49,10 @@
 		AA00000F000000000000000 /* SpikeRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpikeRunner.swift; sourceTree = "<group>"; };
 		AA000010000000000000000 /* SpikeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpikeView.swift; sourceTree = "<group>"; };
 		AA000011000000000000000 /* SpikeAlertProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpikeAlertProbe.swift; sourceTree = "<group>"; };
+		AA000020000000000000000 /* TrialLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrialLog.swift; sourceTree = "<group>"; };
+		AA000021000000000000000 /* TrialCentral.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrialCentral.swift; sourceTree = "<group>"; };
+		AA000022000000000000000 /* TrialAlarm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrialAlarm.swift; sourceTree = "<group>"; };
+		AA000023000000000000000 /* TrialView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrialView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -76,6 +84,7 @@
 				CC000002000000000000000 /* Managers */,
 				CC000003000000000000000 /* Views */,
 				CC000004000000000000000 /* Spike */,
+				CC000005000000000000000 /* Trial */,
 				AA000008000000000000000 /* Assets.xcassets */,
 				AA000009000000000000000 /* Info.plist */,
 				AA00000900000000000000E /* TuretetteWatch.entitlements */,
@@ -113,6 +122,17 @@
 				AA000011000000000000000 /* SpikeAlertProbe.swift */,
 			);
 			path = Spike;
+			sourceTree = "<group>";
+		};
+		CC000005000000000000000 /* Trial */ = {
+			isa = PBXGroup;
+			children = (
+				AA000020000000000000000 /* TrialLog.swift */,
+				AA000021000000000000000 /* TrialCentral.swift */,
+				AA000022000000000000000 /* TrialAlarm.swift */,
+				AA000023000000000000000 /* TrialView.swift */,
+			);
+			path = Trial;
 			sourceTree = "<group>";
 		};
 		CC000009000000000000000 /* Products */ = {
@@ -207,6 +227,10 @@
 				AA00000F000000000000001 /* SpikeRunner.swift in Sources */,
 				AA000010000000000000001 /* SpikeView.swift in Sources */,
 				AA000011000000000000001 /* SpikeAlertProbe.swift in Sources */,
+				AA000020000000000000001 /* TrialLog.swift in Sources */,
+				AA000021000000000000001 /* TrialCentral.swift in Sources */,
+				AA000022000000000000001 /* TrialAlarm.swift in Sources */,
+				AA000023000000000000001 /* TrialView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

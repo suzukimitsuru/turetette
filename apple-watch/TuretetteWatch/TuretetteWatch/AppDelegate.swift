@@ -32,6 +32,8 @@ final class AppDelegate: NSObject, WKApplicationDelegate {
         registerAlarmCategory()
         requestNotificationPermission()
         scheduleBackgroundRefresh()
+        // 背景で起こされたときは画面が出ないので、ここで始める
+        if TrialConfig.enabled { TrialCentral.shared.start() }
     }
 
     func applicationWillResignActive() {
@@ -51,6 +53,14 @@ final class AppDelegate: NSObject, WKApplicationDelegate {
     ///   完了させないと以降のバックグラウンド起動が制限される。
     func handle(_ backgroundTasks: Set<WKRefreshBackgroundTask>) {
         for task in backgroundTasks {
+
+            // 試作 1: 再接続とサービスの読み直しが済むまで、少し待ってから完了させる
+            if TrialConfig.enabled, !(task is WKSnapshotRefreshBackgroundTask) {
+                TrialCentral.shared.connectAll()
+                if task is WKApplicationRefreshBackgroundTask { scheduleBackgroundRefresh() }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 8) { task.setTaskCompletedWithSnapshot(false) }
+                continue
+            }
 
             // G0 スパイク中は計測側がタスクの完了まで握る（実行枠の長さを測るため）。
             // 計測が終わったらこの 1 ブロックを削除する。
@@ -172,6 +182,8 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
         switch response.actionIdentifier {
+        case UNNotificationDismissActionIdentifier where TrialConfig.enabled:
+            break // 通知を消しただけでは止めない（仕様書 §6）
         case AlarmManager.stopActionIdentifier, UNNotificationDismissActionIdentifier:
             NotificationCenter.default.post(name: .alarmStopRequested, object: nil)
         default:

@@ -1,0 +1,50 @@
+{
+  // nRF Connect 拡張にタグのファームウェアをアプリとして認識させる
+  "nrf-connect.applications": [
+    "${workspaceFolder}/tag"
+  ],
+  // パネルの Flash / Flash All Linked Devices / Erase and Flash To Board を tasks.json のタスクに置き換える。
+  // 拡張の標準の書き込みは `west flash -i <シリアル>` で、XIAO の書き込み手段 OpenOCD は -i に対応しない
+  // (「openocd doesn't support --dev-id option」で止まる)。tag/build_xiao_nrf54l15_sense の構成にだけ効かせる。
+  // XIAO nRF52840 (tag/build_xiao_nrf52840_sense) はデバッガが無いので、Flash を UF2 の書き込みに置き換える。
+  "nrf-connect.taskBindings": {
+    "flash": [
+      { "taskName": "tag (nRF54L15): flash", "buildConfigs": ["${workspaceFolder}/tag/build_xiao_nrf54l15_sense"] },
+      { "taskName": "tag (nRF52840): flash (UF2)", "buildConfigs": ["${workspaceFolder}/tag/build_xiao_nrf52840_sense"] }
+    ],
+    "eraseAndFlash": [
+      { "taskName": "tag (nRF54L15): erase and flash", "buildConfigs": ["${workspaceFolder}/tag/build_xiao_nrf54l15_sense"] }
+    ]
+  },
+  // nRF Connect の端末 (Start New Terminal) は、シェルの設定ファイルを読まない zsh -f で開く。
+  // ~/.zshrc / ~/.zprofile が PATH の先頭に別の場所を足すと、toolchain のコマンドより先に使われ
+  // (例: python3 が toolchain の 3.12 ではなく /usr/local/bin の 3.6 になる)、
+  // 「Environment may be misconfigured!」と警告される。ほかのプロジェクトや普段の端末には影響しない。
+  "nrf-connect.terminalProfile.shell": {
+    "path": "/bin/zsh",
+    "args": ["-f"]
+  },
+  // IntelliSense は、ビルドで生成される compile_commands.json から include パスを読む。
+  // (sysbuild なのでアプリ本体の分は tag/build_xiao_nrf54l15_sense/tag/ に出る)
+  // ビルド前は zephyr/*.h が見つからないので、先に「tag: build」タスクか
+  // nRF Connect パネルの Build を一度実行する。
+  "C_Cpp.default.compileCommands": "${workspaceFolder}/tag/build_xiao_nrf54l15_sense/tag/compile_commands.json",
+  "C_Cpp.default.configurationProvider": "",
+  "C_Cpp.default.intelliSenseMode": "linux-gcc-arm",
+  "C_Cpp.default.cStandard": "gnu17",
+  // CMake Tools がリポジトリ直下や tag/ を勝手に構成しないようにする
+  "cmake.configureOnOpen": false,
+  "cmake.automaticReconfigure": false,
+  // 「CMakeLists.txt が見つかりません」の問い合わせを出さない。
+  // 答えると cmake.sourceDirectory に絶対パスが書き込まれ、他の環境で合わなくなる。
+  "cmake.ignoreCMakeListsMissing": true,
+  "files.associations": {
+    "*.overlay": "dts",
+    "prj.conf": "kconfig",
+    "Kconfig": "kconfig"
+  },
+  "[c]": {
+    "editor.tabSize": 8,
+    "editor.insertSpaces": false
+  }
+}

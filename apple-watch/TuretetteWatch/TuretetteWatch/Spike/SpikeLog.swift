@@ -19,7 +19,8 @@ enum SpikeConfig {
     ///
     /// 現在の機体（Apple Watch SE 第1世代）で測れるのは **G0-3 と G0-5（フェーズ C）**。
     /// G0-1 / G0-2 / G0-4 は背景 BLE 起床が要るので Series 6 以降が必要（設計 §19）。
-    static let enabled = true
+    /// 試作 1（`Trial/`）が有効な間は動かさない。
+    static let enabled = !TrialConfig.enabled
 
     /// ペリフェラル役（`spike/peripheral-sim`）が公開するサービス。
     static let serviceUUIDString = "E7A1B2C0-1D3E-4F5A-8B6C-9D0E1F2A3B4C"

@@ -1,0 +1,61 @@
+/*
+ * Turetette タグ — XIAO nRF52840 / XIAO nRF52840 Sense (Zephyr のボード名 xiao_ble/nrf52840/sense) のデバイスツリーの上書き
+ *
+ * 無印も Sense も同じビルドで動く。動きセンサの有無は起動時に調べる (tag/src/motion.c)。
+ * ボードごとの違いはここに集め、tag/src のプログラムは共通にする。
+ * もう一方: xiao_nrf54l15_nrf54l15_cpuapp.overlay (XIAO nRF54L15 Sense)
+ *
+ * IMU (LSM6DS3TR-C, ノード名 lsm6ds3tr_c) はボード定義にある (I2C0, 割り込み P0.11, 電源 P1.08)。
+ * ログは nRF52840 自身の USB (CDC ACM) に出る (ボード定義の既定)。
+ * USB 給電の有無は nRF52840 の VBUS 検出 (POWER.USBREGSTATUS) で読む (tag/src/battery.c)。
+ */
+
+/ {
+	aliases {
+		/* 状態表示に使う LED (緑 P0.30) */
+		status-led = &led1;
+	};
+
+	zephyr,user {
+		/* 電池電圧 (AIN7 = P0.31) */
+		io-channels = <&adc 7>;
+
+		/* 分圧回路の比 (分子 分母)。1 MΩ と 510 kΩ で BAT = AIN7 × 1510 / 510 */
+		vbat-divider = <1510 510>;
+
+		/*
+		 * 充電状態 (P0.17)。充電 IC (BQ25101) の充電状態の出力で、充電中は Low。
+		 * 充電 LED (赤) と同じ線。
+		 */
+		charge-status-gpios = <&gpio0 17 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+	};
+
+	/*
+	 * 分圧回路の下側をつなぐスイッチ (P0.14, Low で ON)。
+	 * Seeed の注意: P0.14 を High (OFF) にすると、P0.31 に入力の上限 (3.6 V) 近い電圧がかかる。
+	 * そのため常に ON にしておく (分圧回路に約 3 µA 流れ続ける)。
+	 */
+	vbat_pwr: vbat-pwr {
+		compatible = "regulator-fixed";
+		regulator-name = "vbat";
+		enable-gpios = <&gpio0 14 GPIO_ACTIVE_LOW>;
+		regulator-boot-on;
+		regulator-always-on;
+	};
+};
+
+&adc {
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	channel@7 {
+		reg = <7>;
+		zephyr,gain = "ADC_GAIN_1_6";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		/* 分圧回路の出力抵抗が大きい (約 340 kΩ) ので、取り込み時間を長くする */
+		zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_MICROSECONDS, 40)>;
+		zephyr,input-positive = <NRF_SAADC_AIN7>;
+		zephyr,resolution = <12>;
+		zephyr,oversampling = <8>;
+	};
+};
