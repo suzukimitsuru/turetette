@@ -1,7 +1,8 @@
-# Turetette タグ — XIAO nRF54L15 Sense / XIAO nRF52840 Sense のファームウェア
+# Turetette タグ — XIAO nRF54L15 Sense / XIAO nRF52840 のファームウェア
 
-忘れ物防止・盗難防止タグのファームウェア。設計は [docs/tag-design.md](../docs/tag-design.md) を参照。
-主に XIAO nRF54L15 Sense 向けで、XIAO nRF52840 Sense でも動く(§5)。以下は XIAO nRF54L15 Sense の手順。
+忘れ物防止・盗難防止タグのファームウェア。動作は [docs/specification.md](../docs/specification.md)、
+設計は [docs/tag-design.md](../docs/tag-design.md)、いまの試験は [docs/trial-1.md](../docs/trial-1.md) を参照。
+主に XIAO nRF54L15 Sense 向けで、XIAO nRF52840(無印・Sense)でも動く(§5)。以下は XIAO nRF54L15 Sense の手順。
 
 | 項目     | 内容                                        |
 | -------- | ------------------------------------------- |
@@ -119,24 +120,24 @@ nrfutil sdk-manager toolchain launch --ncs-version v3.4.2 -- west flash -d tag/b
 | 確かめること     | 方法                                                                                                                              |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | 起動と IMU       | ログに `IMU ready` が出る。`IMU not responding` なら Sense 版でない                                                               |
-| 動き出し         | タグを持ち上げると LED が一瞬光り、ログに `moving` が出る                                                                         |
+| 動き出し         | タグを持ち上げると、ログに `moving` が出る(Sense のみ。LED は光らない)                                                            |
 | 静止への復帰     | 120 秒置くとログに `still` が出る                                                                                                 |
-| アドバタイズ     | スマートフォンの nRF Connect アプリで `Turetette Tag` が見える                                                                    |
+| ペアリング       | 起動から 60 秒の間、スマートフォンの nRF Connect アプリで `Turetette-XXXX` が見える。独自のサービスを読むとペアリングが始まる     |
+| ペアリング後     | 60 秒たつと名前が見えなくなり、登録済みの機器だけが接続できる                                                                     |
+| 登録の保存       | リセットの後もログの `bonds` の数が残る                                                                                           |
 | Motion の notify | Motion(`C1760002-…`)を購読し、静止(`still`)に戻るのを待ってから持ち上げる                                                         |
-| タグを探す       | Immediate Alert の Alert Level に 1 / 2 を書くと LED が点滅、0 で止まる                                                           |
+| タグを探す       | 登録した機器から Immediate Alert の Alert Level に 1 か 2 を書くと LED が速く点滅、0 で止まる                                     |
 | 電池残量         | ログに `battery <mV> mV (<%>), usb <yes/no>, <充電状態>` が出る。Battery Service の Battery Level / Battery Level Status で読める |
-| LED の表示       | 未接続で 2 秒ごとに 1 回、接続中で 5 秒ごとに 2 回光る(下の表)                                                                    |
+| LED の表示       | 起動から 60 秒は 1 秒に 1 回光り、その後は消える(下の表)                                                                          |
 
-LED の点滅の意味(上ほど優先。詳しくは [docs/tag-design.md](../docs/tag-design.md) §7.2):
+LED の点滅の意味(全機種共通。上ほど優先。詳しくは [docs/tag-design.md](../docs/tag-design.md) §7.2):
 
-| 点滅                      | 状態                         |
-| ------------------------- | ---------------------------- |
-| 速い点滅(100 ms ごと)     | 呼び出し High(Alert Level 2) |
-| ゆっくり点滅(500 ms ごと) | 呼び出し Mild(Alert Level 1) |
-| 10 秒ごとに 3 回(長め)    | 電池残量が少ない(10 % 以下)  |
-| 5 秒ごとに 2 回           | 接続中                       |
-| 2 秒ごとに 1 回           | 未接続(アドバタイズ中)       |
-| 300 ms 点灯               | 動き出した                   |
+| 点滅                  | 状態                         |
+| --------------------- | ---------------------------- |
+| 1 秒に 1 回           | ペアリング中(起動から 60 秒) |
+| 速い点滅(100 ms ごと) | 「探す」の操作中             |
+| 5 秒に 2 回           | 電池残量が少ない(20 % 以下)  |
+| 消灯                  | それ以外                     |
 
 スマートフォンの nRF Connect for Mobile での注意(2026-11-28 に iPhone で確認):
 
@@ -148,6 +149,11 @@ LED の点滅の意味(上ほど優先。詳しくは [docs/tag-design.md](../do
 - 読み出しと通知の値はログにも出る(`motion read` / `motion notify sent` の後の 9 バイト)
 
 ## 4. 困ったとき
+
+- **ビルドが `no settings backend: do a pristine build` で止まる** — 登録の保存先の設定(`tag/boards/` の `.conf`)は、
+  それより前に作ったビルド先には反映されない。タスクの `pristine build` を一度実行する
+- **登録した機器が手元に無く、タグに登録し直せない** — `CONFIG_TAG_ERASE_BONDS_ON_BOOT=y` を付けて一度書き込み、
+  通常のファームウェアに書き直す
 
 - **nRF Connect の端末で「Environment may be misconfigured!」** — `~/.zshrc` / `~/.zprofile` が PATH の先頭に
   別の場所を足すと、toolchain のコマンドより先に使われる(例: `python3` が `/usr/local/bin` の 3.6 になる)。
@@ -191,16 +197,16 @@ LED の点滅の意味(上ほど優先。詳しくは [docs/tag-design.md](../do
 同じソースを XIAO nRF52840 Sense(Zephyr のボード名 `xiao_ble/nrf52840/sense`)でもビルドできる。
 ボードごとの違いは `tag/boards/` の上書き(`.overlay`)に分けてある。
 
-| 項目             | XIAO nRF54L15 Sense                         | XIAO nRF52840 Sense                               |
-| ---------------- | ------------------------------------------- | ------------------------------------------------- |
-| ボード名         | `xiao_nrf54l15/nrf54l15/cpuapp`             | `xiao_ble/nrf52840/sense`                         |
-| ビルド先         | `tag/build_xiao_nrf54l15_sense`             | `tag/build_xiao_nrf52840_sense`                   |
-| 書き込み         | CMSIS-DAP + OpenOCD                         | UF2(基板上の Adafruit nRF52 ブートローダ)         |
-| ログ             | SAMD11 経由の仮想シリアル                   | nRF52840 自身の USB(CDC ACM)                      |
-| 状態表示の LED   | ユーザ LED(P2.00)                           | 緑(P0.30)                                         |
-| 電池の状態の LED | 無い(状態表示の LED で残量の少なさだけ示す) | 青(P0.6)= 充電中・満充電、赤(P0.26)= 残量が少ない |
-| USB 給電の検出   | P1.08(SAMD11 の UART 送信線)                | SoC の VBUS 検出                                  |
-| 充電状態         | 電圧から推定                                | 充電 IC(BQ25101)のピン P0.17 を直接読む           |
+| 項目           | XIAO nRF54L15 Sense             | XIAO nRF52840 Sense                                  |
+| -------------- | ------------------------------- | ---------------------------------------------------- |
+| ボード名       | `xiao_nrf54l15/nrf54l15/cpuapp` | `xiao_ble/nrf52840/sense`                            |
+| ビルド先       | `tag/build_xiao_nrf54l15_sense` | `tag/build_xiao_nrf52840_sense`                      |
+| 書き込み       | CMSIS-DAP + OpenOCD             | UF2(基板上の Adafruit nRF52 ブートローダ)            |
+| ログ           | SAMD11 経由の仮想シリアル       | nRF52840 自身の USB(CDC ACM)                         |
+| LED            | ユーザ LED(P2.00)               | 緑(P0.30)。青と赤は使わない                          |
+| 登録の保存先   | ZMS(`storage_partition`)        | NVS(`storage_partition`)。UF2 の書き込みでは消えない |
+| USB 給電の検出 | P1.08(SAMD11 の UART 送信線)    | SoC の VBUS 検出                                     |
+| 充電状態       | 電圧から推定                    | 充電 IC(BQ25101)のピン P0.17 を直接読む              |
 
 ### 5.1 ビルドと書き込み
 
@@ -216,8 +222,7 @@ nRF Connect パネルで `tag/build_xiao_nrf52840_sense` の Flash を押すと�
 ### 5.2 ログと LED
 
 - ログは「タスク: タスクの実行」→ `tag (nRF52840): log`(USB の ID `2FE3:0004` のポートを開く)
-- 青が 2 秒ごとに 1 秒点灯 = 充電中、点灯したまま = 満充電、赤が 10 秒ごとに 3 回(200 ms ずつ)= 電池残量が少ない
-  (詳しくは [docs/tag-design.md](../docs/tag-design.md) §7.2)
+- LED の表示は XIAO nRF54L15 と同じ(§3.2)。充電中かどうかは、基板の充電 LED とログで分かる
 
 ### 5.3 注意
 

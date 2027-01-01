@@ -1,6 +1,7 @@
 /*
- * Turetette タグ — XIAO nRF52840 Sense (Zephyr のボード名 xiao_ble/nrf52840/sense) のデバイスツリーの上書き
+ * Turetette タグ — XIAO nRF52840 / XIAO nRF52840 Sense (Zephyr のボード名 xiao_ble/nrf52840/sense) のデバイスツリーの上書き
  *
+ * 無印も Sense も同じビルドで動く。動きセンサの有無は起動時に調べる (tag/src/motion.c)。
  * ボードごとの違いはここに集め、tag/src のプログラムは共通にする。
  * もう一方: xiao_nrf54l15_nrf54l15_cpuapp.overlay (XIAO nRF54L15 Sense)
  *
@@ -13,9 +14,6 @@
 	aliases {
 		/* 状態表示に使う LED (緑 P0.30) */
 		status-led = &led1;
-		/* 電池の状態 (tag/src/led.h): 青 P0.6 = 充電中・満充電、赤 P0.26 = 電池残量が少ない */
-		charge-led = &led2;
-		low-battery-led = &led0;
 	};
 
 	zephyr,user {

@@ -19,9 +19,84 @@ config TAG_STILL_TIMEOUT_S
 	  次の動き出しで再び 1 回だけ notify する (docs/watch-alarm-design.md §16.5)。
 
 config TAG_ADV_INTERVAL_MS
-	int "未接続時のアドバタイズ間隔 (ms)"
+	int "登録済みの機器を待つアドバタイズ間隔 (ms)"
 	range 20 10240
 	default 500
+
+config TAG_ADV_PAIRING_MS
+	int "ペアリング中のアドバタイズ間隔 (ms)"
+	range 20 10240
+	default 100
+
+config TAG_ADV_AWAY_MS
+	int "離れている間のアドバタイズ間隔 (ms)"
+	range 20 10240
+	default 200
+
+config TAG_PAIRING_WINDOW_S
+	int "リセットからペアリングを受け付ける秒数"
+	range 10 600
+	default 60
+
+config TAG_SECURE_TIMEOUT_S
+	int "接続から暗号化までを待つ秒数"
+	range 5 120
+	default 45
+	help
+	  利用者が機器の画面でペアリングを許可する時間を含む。過ぎたら切断する。
+
+config TAG_TX_GUARD_DBM
+	int "見守り中の送信電力 (dBm)"
+	range -40 8
+	default -8
+	help
+	  弱いほど近くで切断する。切断距離を実測して決める (docs/trial-1.md)。
+
+config TAG_TX_AWAY_DBM
+	int "離れている間の送信電力 (dBm)"
+	range -40 8
+	default 8
+
+config TAG_NEAR_RSSI_DBM
+	int "「戻った」と見なす電波強度 (dBm)"
+	range -100 -20
+	default -65
+	help
+	  離れている間に再接続したとき、見守り役の電波がこれより強い状態が
+	  TAG_NEAR_COUNT 秒続いたら、弱い電波に戻す。
+
+config TAG_NEAR_COUNT
+	int "「戻った」と見なすまでの秒数"
+	range 1 60
+	default 5
+
+config TAG_ACK_TIMEOUT_S
+	int "Event への応答を待つ秒数"
+	range 1 60
+	default 5
+	help
+	  応答が無ければ、わざと切断して Apple Watch を起こす。1 つの Event につき 1 回だけ。
+
+config TAG_GUARDIAN_RETURN_S
+	int "再起動・わざとした切断の後、見守り役の再接続を待つ秒数"
+	range 5 600
+	default 30
+
+config TAG_LINK_STACK_SIZE
+	int "接続の状態を扱うスレッドのスタック (バイト)"
+	default 3072
+
+config TAG_TRIAL
+	bool "試験用の命令を受け付ける"
+	default y
+	help
+	  Event の発生と送信電力の変更を Apple Watch から行う (docs/trial-1.md)。製品では n にする。
+
+config TAG_ERASE_BONDS_ON_BOOT
+	bool "起動のたびに、すべての登録を消す"
+	help
+	  登録した機器をすべて失くしたときに、この設定のファームウェアを一度だけ書き込む。
+	  その後、通常のファームウェアに書き直す。
 
 config TAG_BATTERY_INTERVAL_S
 	int "電池電圧を測る間隔 (秒)"
@@ -45,9 +120,14 @@ config TAG_USB_POLL_S
 config TAG_BATTERY_LOW_PERCENT
 	int "電池残量が少ないと見なす残量 (%)"
 	range 0 100
-	default 10
+	default 20
 	help
 	  この値以下になると、LED の表示を「電池残量が少ない」にする (tag/src/led.c)。
+
+config TAG_BATTERY_OK_PERCENT
+	int "電池残量が少ない表示を解除する残量 (%)"
+	range 0 100
+	default 25
 
 endmenu
 

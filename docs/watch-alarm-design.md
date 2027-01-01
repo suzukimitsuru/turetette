@@ -3,6 +3,14 @@
 > 対象: `apple-watch/TuretetteWatch`(watchOS アプリ)+ 未実装の `ios/`(iPhone コンパニオン)
 > 検討日: 2026-08-23(§0〜§16) / 追加調査: 2026-09-02(§17〜§19)
 > 前提 watchOS 9.0+、iOS 16+
+>
+> **この文書は方式の検討記録である。満たすべき動作は [docs/specification.md](specification.md) を優先する。**
+> 2027-01-01 に次の 2 点を改めた。
+>
+> - §2.1 の「接続 2 台まで」は、**アプリごと**の上限(WWDC22)。変わりうるので、アプリでは数を埋め込まず
+>   OS のエラーで判断する。入れないタグは、つながっているタグが中継する
+> - §2.3・§6・§7 の `physical-therapy` は**使わない**。Apple は種類を「機能ではなく用途で選ぶ」よう求めており、
+>   却下の可能性が高い。通知の繰り返しに置き換える
 
 「iPhone がスリープ状態でも Apple Watch に通知を送り、ユーザが止めるまでアラームを鳴らす」
 ための 2 方式(BLE 切断検知 / GPS 距離比較)を、watchOS の実際の制約に照らして検討する。
@@ -137,7 +145,7 @@ WWDC22「Get timely alerts from Bluetooth devices on watchOS」より。
 | 1 回あたりの実行時間     | 「ごく短い」。ユーザに通知を出すには足りるが、重い処理は不可                                                                                    |
 | 予算枯渇時               | `LeGattExceededBackgroundNotificationLimit` が通知され、watchOS 8 相当の挙動(背景接続なし・Background App Refresh のみ)に戻る                   |
 | 推奨 connection interval | 背景動作時は 150ms 以上                                                                                                                         |
-| 同時接続数               | watchOS は CoreBluetooth 接続 2 台まで                                                                                                          |
+| 同時接続数               | **アプリごとに** 2 台まで(WWDC22)。数は埋め込まず、OS のエラーで判断する                                                                        |
 
 > **設計上の含意**：「BLE イベントで起きて鳴らす」は 1 日 5 回しか保証されない。
 > 誤検知で 1 回使うたびに、本当に必要な場面の弾が減る。

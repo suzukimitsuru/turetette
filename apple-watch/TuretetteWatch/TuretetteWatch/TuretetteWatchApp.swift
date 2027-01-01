@@ -16,7 +16,10 @@ struct TuretetteWatchApp: App {
         WindowGroup {
             // G0 スパイク中は計測画面を出す。`SpikeConfig.enabled` を false に戻すと本体に戻る。
             // 計測が終わったら Spike/ ごと削除し、この分岐も消すこと。
-            if SpikeConfig.enabled {
+            // 試作 1（docs/trial-1.md）が有効な間は、そちらを優先する。
+            if TrialConfig.enabled {
+                TrialView()
+            } else if SpikeConfig.enabled {
                 SpikeView()
                     .onAppear { SpikeRunner.shared.bootstrap() }
             } else {

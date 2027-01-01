@@ -22,6 +22,7 @@ endif()
 
 target_sources(app PRIVATE
   src/main.c
+  src/link.c
   src/motion.c
   src/tag_service.c
   src/led.c

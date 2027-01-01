@@ -58,6 +58,7 @@ static const struct gpio_dt_spec imu_int = GPIO_DT_SPEC_GET(IMU_NODE, irq_gpios)
 #define WAKE_UP_SRC_WU_IA  BIT(3)
 
 static motion_changed_cb_t changed_cb;
+static bool available;
 static atomic_t moving;
 static atomic_t event_count;
 static int64_t last_change_ms;
@@ -191,9 +192,15 @@ int motion_init(motion_changed_cb_t cb)
 	/* 起動前にラッチされた割り込みを捨てる */
 	k_work_submit(&wakeup_work);
 
+	available = true;
 	LOG_INF("IMU ready (threshold %d, still after %d s)",
 		CONFIG_TAG_WAKE_THRESHOLD, CONFIG_TAG_STILL_TIMEOUT_S);
 	return 0;
+}
+
+bool motion_is_available(void)
+{
+	return available;
 }
 
 bool motion_is_moving(void)

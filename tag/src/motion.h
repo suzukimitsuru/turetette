@@ -12,6 +12,9 @@ typedef void (*motion_changed_cb_t)(bool moving);
 
 int motion_init(motion_changed_cb_t cb);
 
+/* 動きセンサが応答したか。無印の基板では false */
+bool motion_is_available(void);
+
 bool motion_is_moving(void);
 
 /* 起動からの wake-up 割り込みの累計 (遮断中の動きを再接続後に知るため) */
