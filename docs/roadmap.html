@@ -615,7 +615,7 @@ body {
   <section class="prereq">
     <h2>前提条件 — 満たせないと成立しない</h2>
     <ul>
-      <li><b>Apple Watch Series 6 以降 + watchOS 9 以降</b> — 背景 BLE 起床の動作要件（設計 §2.1）。<b>SE(第1世代)は要件を満たさない</b>ので、通知に応答が無ければタグがわざと切断して起こす（<a href="specification.md">docs/specification.md</a> §2）</li>
+      <li><b>Apple Watch Series 6 以降 + watchOS 9 以降</b> — 背景 BLE 起床の動作要件（設計 §2.1）。<b>SE(第1世代)は要件を満たさない</b>ので、通知に応答が無ければタグがわざと切断して起こす。SE(第2世代)は満たす見込み（推定。<a href="watch-alarm-design.md">docs/watch-alarm-design.md</a> §20.2）（<a href="specification.md">docs/specification.md</a> §2）</li>
       <li><b>実機での検証</b> — 背景 BLE / WatchConnectivity / CoreMotion はシミュレータで再現しない（§10-1）</li>
       <li><b>文字盤にコンプリケーションを置いてもらう</b> — 無いと背景更新が 1 時間に 1 回まで落ちる（§14.10）</li>
       <li>iPhone 側は位置情報「常に許可」 — ジオフェンス盗難検知の前提（§15.3）。P4 だけに関わり、今回の範囲外</li>
@@ -659,7 +659,8 @@ const PLAN = [
       { id: "D2", s: "done", t: "GPS 距離方式の欠点と検討事項（suppress-only 方針の確立）", ref: "§12" },
       { id: "D3", s: "done", t: "移動開始で検出モードへ移る仕様（L0/L1/L2 と遅延発報）", ref: "§13" },
       { id: "D4", s: "done", t: "歩行距離による遡及検出 / iPhone 側の起床手段 / AirTag 調査", ref: "§14–§16" },
-      { id: "D5", s: "done", t: "<b>BLE 実効レンジ / 背景実行能力の対比 / 切断検知の可否（SDK 実地確認）</b> — <b>ペリフェラル役の iPhone は切断を検知できない</b>、切断時刻が取れる API、<code>registerForConnectionEvents</code> は watchOS 6+、AlarmKit は iOS 専用", ref: "§17–§19" }
+      { id: "D5", s: "done", t: "<b>BLE 実効レンジ / 背景実行能力の対比 / 切断検知の可否（SDK 実地確認）</b> — <b>ペリフェラル役の iPhone は切断を検知できない</b>、切断時刻が取れる API、<code>registerForConnectionEvents</code> は watchOS 6+、AlarmKit は iOS 専用", ref: "§17–§19" },
+      { id: "D6", s: "done", t: "<b>タグ機器の選定</b> — 条件に「探すときに鳴らす・光らせる」を追加。本命は XIAO nRF52840 Sense + 圧電ブザー。MESH-100AC は鳴らせず通知過多の恐れ。<b>汎用紛失防止タグは Link Loss で切断時にタグ自身が鳴る</b>。離れたと分かる距離は見通し約 10m。SE(第2世代)は背景 BLE 起床の要件を満たす見込み", ref: "§20" }
     ]
   },
   {
@@ -795,7 +796,10 @@ const PLAN = [
       { id: "P7-5", s: "todo", t: "送信電力ごとの切断距離と、wake-up 閾値の誤検知率を実測する（<a href=\"tag-design.md\">docs/tag-design.md</a> §9）", tgt: "要ハード", ref: "—" },
       { id: "P7-6", s: "done", t: "<b>電池残量（Battery Service）と、LED による状態表示</b> — 電池電圧を 5 分ごとに測って Battery Level で返す。LED は未接続・接続中・電池残量が少ない・呼び出し中を点滅の仕方で示す（<a href=\"tag-design.md\">docs/tag-design.md</a> §7.1・§7.2）。<b>LED の 6 種類の表示と Battery Level を実機で確認</b>（2026-11-29）。電池なし・USB 給電では充電回路の出力（4020 mV）を測るため、電池をつないだ測定は未", tgt: "tag", ref: "—" },
       { id: "P7-7", s: "wip", t: "<b>充電状態の推定</b> — 充電 IC の信号は nRF54L15 に来ていない（回路図で確認）ため、USB 給電の有無（P1.08）と電池電圧から推定し、Battery Level Status で返す（<a href=\"tag-design.md\">docs/tag-design.md</a> §7.3）。USB 給電の検出は確認、電池をつないだ「USB なし」の確認は未", tgt: "tag", ref: "—" },
-      { id: "P7-8", s: "done", t: "<b>XIAO nRF52840 Sense への対応</b> — ボード別の上書き（<code>tag/boards/</code>）で同じソースをビルド。UF2 で書き込み、USB 給電は SoC の VBUS 検出、充電状態は充電 IC のピン（P0.17）を直接読む。無印の XIAO nRF52840 で <code>usb yes</code> と充電状態の読み出しを確認（2026-11-29、<a href=\"../tag/README.md\">tag/README.md</a> §5）", tgt: "tag", ref: "—" }
+      { id: "P7-8", s: "done", t: "<b>XIAO nRF52840 Sense への対応</b> — ボード別の上書き（<code>tag/boards/</code>）で同じソースをビルド。UF2 で書き込み、USB 給電は SoC の VBUS 検出、充電状態は充電 IC のピン（P0.17）を直接読む。無印の XIAO nRF52840 で <code>usb yes</code> と充電状態の読み出しを確認（2026-11-29、<a href=\"../tag/README.md\">tag/README.md</a> §5）", tgt: "tag", ref: "—" },
+      { id: "P7-9", s: "skip", t: "（任意）汎用紛失防止タグで Immediate Alert（鳴らす）と Link Loss（切断でタグが鳴る）を確かめる", tgt: "要ハード", ref: "§20.6" },
+      { id: "P7-10", s: "skip", t: "（任意）タグに圧電ブザーを付け、探すときに鳴らす", tgt: "要ハード", ref: "§20.5" },
+      { id: "P7-11", s: "skip", t: "（任意。MESH-100AC を使う場合）前面で持ち歩き時の通知回数を数え、背景で使えるか判断する", tgt: "要ハード", ref: "§20.3" }
     ]
   },
   {
