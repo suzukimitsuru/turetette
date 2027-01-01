@@ -1,0 +1,11 @@
+{
+  // tag/ (XIAO nRF54L15 Sense のファームウェア) の開発に使う拡張機能
+  "recommendations": [
+    "nordic-semiconductor.nrf-connect-extension-pack",
+    "davidanson.vscode-markdownlint"
+  ],
+  // CMake Tools は nRF Connect のビルドと衝突する (Seeed の手順書の注意)
+  "unwantedRecommendations": [
+    "ms-vscode.cmake-tools"
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  // タグのファームウェアを nRF Connect SDK v3.4.2 の toolchain でビルド・書き込みする。
+  // 実行: コマンドパレット →「タスク: タスクの実行」→ tag (nRF54L15): build など。
+  // XIAO nRF54L15 Sense は tag/build_xiao_nrf54l15_sense、XIAO nRF52840 Sense は tag/build_xiao_nrf52840_sense にビルドする。
+  //
+  // `nrfutil sdk-manager toolchain launch -- west ...` で west を直接起動する。
+  // `-- bash -c '...'` で包むと nrfutil が「Shell command "bash" used」と警告するため、
+  // zephyr-env.sh を読む代わりに ZEPHYR_BASE を環境変数で渡している。
+  "version": "2.0.0",
+  "options": {
+    "env": {
+      "ZEPHYR_BASE": "/opt/nordic/ncs/v3.4.2/zephyr"
+    }
+  },
+  "tasks": [
+    {
+      "label": "tag (nRF54L15): build",
+      "type": "process",
+      "command": "nrfutil",
+      "args": [
+        "sdk-manager", "toolchain", "launch", "--ncs-version", "v3.4.2", "--",
+        "west", "build", "-b", "xiao_nrf54l15/nrf54l15/cpuapp", "-d", "tag/build_xiao_nrf54l15_sense", "tag"
+      ],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": {
+        "base": "$gcc",
+        "fileLocation": ["autoDetect", "${workspaceFolder}/tag/build_xiao_nrf54l15_sense/tag"]
+      }
+    },
+    {
+      "label": "tag (nRF54L15): pristine build",
+      "type": "process",
+      "command": "nrfutil",
+      "args": [
+        "sdk-manager", "toolchain", "launch", "--ncs-version", "v3.4.2", "--",
+        "west", "build", "-p", "always", "-b", "xiao_nrf54l15/nrf54l15/cpuapp", "-d", "tag/build_xiao_nrf54l15_sense", "tag"
+      ],
+      "group": "build",
+      "problemMatcher": {
+        "base": "$gcc",
+        "fileLocation": ["autoDetect", "${workspaceFolder}/tag/build_xiao_nrf54l15_sense/tag"]
+      }
+    },
+    {
+      // nRF Connect パネルの Flash / Flash All Linked Devices からも呼ばれる (settings.json の taskBindings)。
+      // 拡張の標準の書き込みは `-i <シリアル>` を付けるが、OpenOCD はそれに対応しないため置き換えている。
+      // 書き込みはボード定義の nrf54l-load ではなく tag/support/rram-load.tcl の tag-load を使い、
+      // 最後に RRAM の書き込みバッファを確定する。その後 verify_image でファイルと照合する。
+      "label": "tag (nRF54L15): flash",
+      "type": "process",
+      "command": "nrfutil",
+      "args": [
+        "sdk-manager", "toolchain", "launch", "--ncs-version", "v3.4.2", "--",
+        "west", "flash", "-d", "tag/build_xiao_nrf54l15_sense",
+        "--cmd-pre-load", "source {${workspaceFolder}/tag/support/rram-load.tcl}", "--cmd-load=tag-load",
+        "--verify", "--cmd-verify=verify_image"
+      ],
+      "problemMatcher": []
+    },
+    {
+      // 全消去してから書き込む (書き込み保護の解除も兼ねる)。パネルの Erase and Flash To Board から呼ばれる。
+      "label": "tag (nRF54L15): erase and flash",
+      "type": "process",
+      "command": "nrfutil",
+      "args": [
+        "sdk-manager", "toolchain", "launch", "--ncs-version", "v3.4.2", "--",
+        "west", "flash", "-d", "tag/build_xiao_nrf54l15_sense", "--erase", "--cmd-erase=nrf54l_mass_erase",
+        "--cmd-pre-load", "source {${workspaceFolder}/tag/support/rram-load.tcl}", "--cmd-load=tag-load",
+        "--verify", "--cmd-verify=verify_image"
+      ],
+      "problemMatcher": []
+    },
+    {
+      // XIAO nRF54L15 のログ (USB の仮想シリアル, 115200 bps) を表示する。toolchain の pyserial の miniterm を使う。
+      // ポートは hwgrep:// で USB の VID:PID が 2886:0066 ('Seeed Studio XIAO nrf54 CMSIS-DAP') のものを自動で開く。終了は Ctrl-]。
+      // ポートは一度に 1 つしか開けないので、ほかの端末 (nRF Terminal / screen) は閉じておく
+      // (開いたままだと「Resource busy」で止まる)。
+      "label": "tag (nRF54L15): log",
+      "type": "process",
+      "command": "nrfutil",
+      "args": [
+        "sdk-manager", "toolchain", "launch", "--ncs-version", "v3.4.2", "--",
+        "python3", "-m", "serial.tools.miniterm", "--raw", "hwgrep://2886:0066", "115200"
+      ],
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "focus": true, "panel": "dedicated" }
+    },
+    {
+      "label": "tag (nRF52840): build",
+      "type": "process",
+      "command": "nrfutil",
+      "args": [
+        "sdk-manager", "toolchain", "launch", "--ncs-version", "v3.4.2", "--",
+        "west", "build", "-b", "xiao_ble/nrf52840/sense", "-d", "tag/build_xiao_nrf52840_sense", "tag"
+      ],
+      "group": "build",
+      "problemMatcher": {
+        "base": "$gcc",
+        "fileLocation": ["autoDetect", "${workspaceFolder}/tag/build_xiao_nrf52840_sense/tag"]
+      }
+    },
+    {
+      "label": "tag (nRF52840): pristine build",
+      "type": "process",
+      "command": "nrfutil",
+      "args": [
+        "sdk-manager", "toolchain", "launch", "--ncs-version", "v3.4.2", "--",
+        "west", "build", "-p", "always", "-b", "xiao_ble/nrf52840/sense", "-d", "tag/build_xiao_nrf52840_sense", "tag"
+      ],
+      "group": "build",
+      "problemMatcher": {
+        "base": "$gcc",
+        "fileLocation": ["autoDetect", "${workspaceFolder}/tag/build_xiao_nrf52840_sense/tag"]
+      }
+    },
+    {
+      // XIAO nRF52840 にはデバッガが無いので、基板上の Adafruit nRF52 ブートローダに UF2 で書き込む。
+      // 先にリセットボタンを素早く 2 回押してブートローダに入れておく (XIAO-SENSE のドライブが現れる)。
+      // west の uf2 ランナーが、Board-ID が Seeed_XIAO_nRF52840_Sense のドライブを探して zephyr.uf2 をコピーする。
+      // nRF Connect パネルの Flash からも呼ばれる (settings.json の taskBindings)。
+      "label": "tag (nRF52840): flash (UF2)",
+      "type": "process",
+      "command": "nrfutil",
+      "args": [
+        "sdk-manager", "toolchain", "launch", "--ncs-version", "v3.4.2", "--",
+        "west", "flash", "-d", "tag/build_xiao_nrf52840_sense", "-r", "uf2"
+      ],
+      "problemMatcher": []
+    },
+    {
+      // XIAO nRF52840 のログを表示する。nRF52840 自身の USB (CDC ACM, USB の ID 2FE3:0004) に出る。終了は Ctrl-]。
+      "label": "tag (nRF52840): log",
+      "type": "process",
+      "command": "nrfutil",
+      "args": [
+        "sdk-manager", "toolchain", "launch", "--ncs-version", "v3.4.2", "--",
+        "python3", "-m", "serial.tools.miniterm", "--raw", "hwgrep://2FE3:0004", "115200"
+      ],
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "focus": true, "panel": "dedicated" }
+    }
+  ]
+}

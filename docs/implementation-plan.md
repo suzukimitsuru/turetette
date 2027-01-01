@@ -309,8 +309,13 @@ P1-4 はアカウント待ちで止まっている。加入後の手順を先に
 | ---- | ------------------------------------------------------------------------------------- |
 | P7-1 | タグ側の wake-on-motion 仕様策定(**立ち上がりで 1 回だけ notify**。連投は予算を焼く)  |
 | P7-2 | タグ × Watch の 2×2 判定(タグ静止 × 自分移動 = 置き忘れ / タグ移動 × 自分静止 = 盗難) |
+| P7-3 | タグのハードを XIAO nRF54L15 Sense に決め、VSCode(nRF Connect SDK)の開発環境を整える  |
+| P7-4 | タグのファームウェア(アドバタイズ、Motion notify、Immediate Alert)を実機で動かす      |
+| P7-5 | 送信電力ごとの切断距離と、wake-up 閾値の誤検知率を実測する                            |
 
 > **AirTag は使えない**(識別子が約 15 分で回転し、追跡対象にできない。§16.2)。
+>
+> タグのハード・RSSI と IMU の使い方・GATT 仕様は [docs/tag-design.md](tag-design.md) にまとめた。
 
 ---
 
@@ -338,3 +343,20 @@ P1-4 はアカウント待ちで止まっている。加入後の手順を先に
 3. `UPDATED` を更新日に書き換える
 
 進捗率・現在地マーカー・フェーズの状態チップはすべてここから自動で計算される。
+
+## メモ1: Arduino IDE インストールの注意事項 2026-11-27
+
+Arduino IDE本体はM4チップにネイティブ対応していますが、内部で動作するコンパイラや書き込みツールの一部がIntel（x86_64）向けのため、Rosetta 2がないとコンパイル時にエラーが発生します。
+
+- Rosetta 2 のインストールログを残します。
+
+<!-- markdownlint-disable MD013 -->
+``` bash
+suzukimitsuru@MitsBook-Pro-2024-M4 turetette % softwareupdate --install-rosetta --agree-to-license  
+By using the agreetolicense option, you are agreeing that you have run this tool with the license only option and have read and agreed to the terms.
+If you do not agree, press CTRL-C and cancel this process immediately.
+Install of Rosetta 2 finished successfully
+```
+<!-- markdownlint-enable MD013 -->
+
+`Install of Rosetta 2 finished successfully` と表示されれば完了です。

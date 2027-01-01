@@ -63,3 +63,6 @@ fastlane/test_output
 
 # macOS
 .DS_Store
+
+# Zephyr / nRF Connect SDK のビルド成果物 (tag/)
+tag/build_*/

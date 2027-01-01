@@ -25,6 +25,21 @@ turetette/
 │           │   └── AlarmView.swift       # アラーム画面
 │           ├── Assets.xcassets/
 │           └── Info.plist
+├── tag/                  # 忘れ物防止・盗難防止タグのファームウェア
+│   ├── CMakeLists.txt    #   (XIAO nRF54L15 Sense・XIAO nRF52840 Sense / nRF Connect SDK / C)
+│   ├── Kconfig           #   しきい値などのアプリ設定
+│   ├── prj.conf
+│   ├── boards/           #   ボード別のデバイスツリーの上書き
+│   │   ├── xiao_nrf54l15_nrf54l15_cpuapp.overlay  # XIAO nRF54L15 Sense
+│   │   └── xiao_ble_nrf52840_sense.overlay        # XIAO nRF52840 Sense
+│   ├── support/
+│   │   └── rram-load.tcl #   OpenOCD の書き込み手順 (RRAM のバッファ確定)
+│   └── src/
+│       ├── main.c        #   アドバタイズ・接続・Immediate Alert・Battery Service
+│       ├── motion.c      #   IMU (LSM6DS3TR-C) の動き出し検知
+│       ├── tag_service.c #   Motion characteristic (notify)
+│       ├── battery.c     #   電池電圧の測定
+│       └── led.c         #   LED による状態表示
 ├── ios/                  # (予定) iPhone アプリ (iOS / Swift)
 └── android/              # (予定) Android アプリ (Kotlin / Java)
 ```
@@ -68,9 +83,12 @@ turetette/
 | [docs/watch-alarm-design.md](docs/watch-alarm-design.md)   | iPhone スリープ中に Apple Watch へ通知し、ユーザが止めるまでアラームを鳴らす方式の検討（BLE 切断検知 / GPS 距離比較 / GPS 方式の欠点 §12 / 移動開始で検出モードへ移る仕様 §13 / 歩行距離による遡及検出 §14 / iPhone 側のジオフェンスによる盗難検知 §15 / AirTag が使えない理由 §16 / BLE の実効レンジと切断条件 §17 / 背景実行能力の iOS・watchOS 対比 §18 / 背景での切断検知の可否と SDK 検証 §19） |
 | [docs/implementation-plan.md](docs/implementation-plan.md) | 上記の検討から起こした実装計画（フェーズ G0〜P7、完了条件、検証ゲート）                                                                                                                                                                                                                                                                                                                              |
 | [docs/spike-g0.md](docs/spike-g0.md)                       | G0 実機スパイクの手順と結果（第 1 回の途中経過で、G0-5 の `registerForConnectionEvents` が背景でも発火することを確認）                                                                                                                                                                                                                                                                               |
+| [docs/tag-design.md](docs/tag-design.md)                   | XIAO nRF54L15 Sense を使うタグの設計(Bluetooth の電波強度の使い方 / 6 軸 IMU による動き出し検知 / 置き忘れと盗難の判定 / GATT 仕様 / 未検証事項)                                                                                                                                                                                                                                                     |
 | [docs/roadmap.html](docs/roadmap.html)                     | ロードマップと現在位置（ブラウザで開く。進捗はファイル冒頭の `PLAN` で管理）                                                                                                                                                                                                                                                                                                                         |
 
 ## 開発環境
+
+### Apple Watch アプリ(`apple-watch/`)
 
 | 項目             | 内容                                         |
 | ---------------- | -------------------------------------------- |
@@ -78,6 +96,18 @@ turetette/
 | プラットフォーム | watchOS 9.0+                                 |
 | フレームワーク   | SwiftUI, CoreBluetooth, CoreMotion, WatchKit |
 | IDE              | Xcode 14+                                    |
+
+### タグ(`tag/`)
+
+| 項目     | 内容                                                           |
+| -------- | -------------------------------------------------------------- |
+| ハード   | Seeed Studio XIAO nRF54L15 Sense(XIAO nRF52840 Sense にも対応) |
+| 言語     | C(Zephyr RTOS)                                                 |
+| SDK      | nRF Connect SDK v3.4.2                                         |
+| ボード名 | `xiao_nrf54l15/nrf54l15/cpuapp` / `xiao_ble/nrf52840/sense`    |
+| IDE      | VS Code + nRF Connect for VS Code Extension Pack               |
+
+手順は [tag/README.md](tag/README.md) を参照してください。
 
 ## セットアップ
 

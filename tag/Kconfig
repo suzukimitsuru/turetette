@@ -1,0 +1,54 @@
+# Turetette タグのアプリ設定 (prj.conf で上書きできる)
+
+menu "Turetette tag"
+
+config TAG_WAKE_THRESHOLD
+	int "動き出しと見なす加速度の閾値 (LSB, 1 LSB = 31.25 mg @ ±2 g)"
+	range 1 63
+	default 2
+	help
+	  LSM6DS3TR-C の WAKE_UP_THS[5:0] に書く値。
+	  既定の 2 は約 62.5 mg。机の振動で誤検知するなら上げる。
+
+config TAG_STILL_TIMEOUT_S
+	int "静止と見なすまでの秒数"
+	range 5 3600
+	default 120
+	help
+	  最後の動きからこの秒数だけ動きが無ければ「静止」に戻し、
+	  次の動き出しで再び 1 回だけ notify する (docs/watch-alarm-design.md §16.5)。
+
+config TAG_ADV_INTERVAL_MS
+	int "未接続時のアドバタイズ間隔 (ms)"
+	range 20 10240
+	default 500
+
+config TAG_BATTERY_INTERVAL_S
+	int "電池電圧を測る間隔 (秒)"
+	range 10 86400
+	default 300
+	help
+	  測った残量は Battery Service (0x180F) の Battery Level で読める。
+
+config TAG_BATTERY_FULL_MV
+	int "USB 給電中に満充電と見なす電池電圧 (mV)"
+	range 3800 4300
+	default 4150
+	help
+	  充電 IC (SGM40567-4.2) の満充電電圧は 4.2 V。測定の誤差を見込んで少し下げてある。
+
+config TAG_USB_POLL_S
+	int "USB の抜き差しを確かめる間隔 (秒)"
+	range 1 600
+	default 5
+
+config TAG_BATTERY_LOW_PERCENT
+	int "電池残量が少ないと見なす残量 (%)"
+	range 0 100
+	default 10
+	help
+	  この値以下になると、LED の表示を「電池残量が少ない」にする (tag/src/led.c)。
+
+endmenu
+
+source "Kconfig.zephyr"
